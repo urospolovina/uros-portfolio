@@ -1,0 +1,27 @@
+---
+import { linkedIn, publicEmail } from '@/data/profile';
+import { getCopy, type Locale } from '@/lib/i18n';
+import Email from './Email.astro';
+
+interface Props {
+  locale: Locale;
+}
+const t = getCopy(Astro.props.locale);
+---
+
+<section class="border-t border-line bg-raised" aria-labelledby="contact-heading">
+  <div class="wrap section split">
+    <h2 id="contact-heading" class="h-section">
+      {t.contact.title}
+    </h2>
+    <div>
+      <p class="lead max-w-[42rem]">{t.contact.lead}</p>
+      <p class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+        <a class="button button-primary" href={linkedIn.url} rel="me">
+          {t.ui.connectLinkedIn}
+        </a>
+        {publicEmail && <Email class="link py-1 font-semibold" address={publicEmail} />}
+      </p>
+    </div>
+  </div>
+</section>

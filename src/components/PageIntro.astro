@@ -1,0 +1,39 @@
+---
+import type { Crumb } from '@/lib/schema';
+
+interface Props {
+  breadcrumbLabel: string;
+  breadcrumbs: Crumb[];
+  title: string;
+  lead: string;
+}
+const { breadcrumbLabel, breadcrumbs, title, lead } = Astro.props;
+---
+
+<div class="wrap pt-6 pb-[clamp(2.5rem,6vw,4.5rem)]">
+  <nav aria-label={breadcrumbLabel}>
+    <ol class="flex flex-wrap gap-x-2 text-sm text-quiet">
+      {breadcrumbs.map((crumb, index) =>
+        index < breadcrumbs.length - 1 ? (
+          <li class="flex gap-x-2">
+            <a
+              class="py-1 underline decoration-line underline-offset-4 hover:text-accent"
+              href={crumb.path}
+            >
+              {crumb.name}
+            </a>
+            <span class="py-1" aria-hidden="true">
+              /
+            </span>
+          </li>
+        ) : (
+          <li class="py-1" aria-current="page">
+            {crumb.name}
+          </li>
+        ),
+      )}
+    </ol>
+  </nav>
+  <h1 class="h-page mt-[clamp(2rem,5vw,4rem)] max-w-[18ch]">{title}</h1>
+  <p class="lead mt-6 max-w-[46rem]">{lead}</p>
+</div>

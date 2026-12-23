@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "uros-portfolio",
+  "compatibility_date": "2026-12-21",
+  "send_metrics": false,
+  // Static files only: there is no Worker script, so nothing runs per request.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+  // The workers.dev address is for review. public/_headers marks it noindex.
+  "workers_dev": true,
+  "preview_urls": true,
+  // LAUNCH SWITCH: uncomment to attach the production domain on the next deploy.
+  // See docs/DEPLOYMENT.md, "Launch".
+  // "routes": [{ "pattern": "urospolovina.com", "custom_domain": true }],
+}

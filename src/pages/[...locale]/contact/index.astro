@@ -1,0 +1,59 @@
+---
+import Email from '@/components/Email.astro';
+import { linkedIn, publicEmail } from '@/data/profile';
+import Base from '@/layouts/Base.astro';
+import { getCopy, localePaths, type Locale } from '@/lib/i18n';
+
+export const getStaticPaths = localePaths;
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+---
+
+<Base
+  {locale}
+  path="/contact/"
+  meta={t.meta.contact}
+  image="contact"
+  pageType="ContactPage"
+  aboutPerson
+  intro={t.contact}
+>
+  <div class="border-t border-line">
+    <div class="wrap section split">
+      <dl class="space-y-6">
+        {publicEmail && (
+          <div>
+            <dt class="text-sm text-quiet">{t.ui.email}</dt>
+            <dd class="text-lg">
+              <Email class="link font-semibold" address={publicEmail} />
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt class="text-sm text-quiet">{linkedIn.name}</dt>
+          <dd class="text-lg">
+            <a class="link font-semibold" href={linkedIn.url} rel="me">
+              linkedin.com/in/uros-polovina
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm text-quiet">{t.ui.location}</dt>
+          <dd class="text-lg text-ink">{t.profile.location}</dd>
+        </div>
+      </dl>
+      <section class="max-w-[42rem]">
+        <h2 class="text-2xl">{t.contact.topicsTitle}</h2>
+        <ul class="rows mt-6">
+          {t.contact.topics.map((topic) => (
+            <li class="py-3.5 text-ink">{topic}</li>
+          ))}
+        </ul>
+        <p class="mt-6">{t.contact.basedIn}</p>
+      </section>
+    </div>
+  </div>
+</Base>

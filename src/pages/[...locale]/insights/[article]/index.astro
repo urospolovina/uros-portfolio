@@ -1,0 +1,109 @@
+---
+import { getEntry, render, type CollectionEntry } from 'astro:content';
+import ContactBand from '@/components/ContactBand.astro';
+import Base from '@/layouts/Base.astro';
+import { getInsights } from '@/lib/content';
+import { getCopy, languageTag, localePaths, localizePath, type Locale } from '@/lib/i18n';
+import { absoluteUrl, authorRef } from '@/lib/schema';
+
+export const getStaticPaths = async () =>
+  (
+    await Promise.all(
+      localePaths().map(async ({ params, props }) =>
+        (await getInsights(props.locale)).map(({ entry, path }) => ({
+          params: { ...params, article: path.split('/')[2] },
+          props: { ...props, entry, path },
+        })),
+      ),
+    )
+  ).flat();
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<'insights'>;
+  path: string;
+}
+const { locale, entry, path } = Astro.props;
+const { data } = entry;
+const t = getCopy(locale);
+const { Content } = await render(entry);
+const formatDate = (date: Date) =>
+  date.toLocaleDateString(languageTag[locale], { dateStyle: 'long' });
+
+const toPath = (id: string) => {
+  const [language = 'en', ...slug] = id.split('/');
+  return localizePath(language as Locale, `/insights/${slug.join('/')}/`);
+};
+const isLive = (other: CollectionEntry<'insights'> | undefined) => other && !other.data.draft;
+const translation = data.translation && (await getEntry(data.translation));
+const translations =
+  translation && isLive(translation)
+    ? {
+        [locale]: localizePath(locale, path),
+        [translation.id.split('/')[0] as Locale]: toPath(translation.id),
+      }
+    : null;
+const related = (await Promise.all(data.related.map((item) => getEntry(item)))).filter(isLive);
+---
+
+<Base
+  {locale}
+  {path}
+  meta={{ title: data.title, description: data.description }}
+  image="insights"
+  customImage={data.socialImage}
+  canonical={data.canonical}
+  article={{ published: data.published, updated: data.updated }}
+  intro={{ title: data.title, lead: data.description }}
+  parents={[{ name: t.nav.insights, path: localizePath(locale, '/insights/') }]}
+  {translations}
+  mainEntity={{
+    '@type': 'BlogPosting',
+    headline: data.title,
+    description: data.description,
+    datePublished: data.published.toISOString(),
+    dateModified: (data.updated ?? data.published).toISOString(),
+    inLanguage: languageTag[locale],
+    url: data.canonical ?? absoluteUrl(localizePath(locale, path)),
+    author: authorRef,
+    ...(data.categories.length > 0 && { keywords: data.categories.join(', ') }),
+  }}
+>
+  <div class="border-t border-line">
+    <div class="wrap section split">
+      <div class="text-sm text-quiet">
+        <p class="text-ink">{data.author}</p>
+        <p>
+          {t.ui.published}:{' '}
+          <time datetime={data.published.toISOString()}>{formatDate(data.published)}</time>
+        </p>
+        {data.updated && (
+          <p>
+            {t.ui.updated}:{' '}
+            <time datetime={data.updated.toISOString()}>{formatDate(data.updated)}</time>
+          </p>
+        )}
+        <p>{data.categories.join(', ')}</p>
+      </div>
+      <article class="prose max-w-[42rem]">
+        <Content />
+      </article>
+    </div>
+  </div>
+  {related.length > 0 && (
+    <section class="border-t border-line">
+      <div class="wrap section split">
+        <h2 class="h-section">{t.ui.relatedArticles}</h2>
+        <ul class="rows">
+          {related.map((item) => (
+            <li class="py-4">
+              <a class="link" href={toPath(item.id)}>
+                {item.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+  <ContactBand {locale} />
+</Base>

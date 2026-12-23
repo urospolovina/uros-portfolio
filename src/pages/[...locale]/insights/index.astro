@@ -1,0 +1,55 @@
+---
+import Base from '@/layouts/Base.astro';
+import { getInsights } from '@/lib/content';
+import { getCopy, languageTag, localePaths, localizePath, type Locale } from '@/lib/i18n';
+
+// Built only for languages that have a published article, so an empty page never goes live.
+export const getStaticPaths = async () => {
+  const published = await Promise.all(
+    localePaths().map(async (page) => ({
+      page,
+      count: (await getInsights(page.props.locale)).length,
+    })),
+  );
+  const live = published.filter(({ count }) => count > 0);
+  return live.map(({ page }) => ({
+    ...page,
+    props: { ...page.props, translated: live.length > 1 },
+  }));
+};
+interface Props {
+  locale: Locale;
+  translated: boolean;
+}
+const { locale, translated } = Astro.props;
+const t = getCopy(locale);
+const articles = await getInsights(locale);
+---
+
+<Base
+  {locale}
+  path="/insights/"
+  meta={t.meta.insights}
+  image="insights"
+  pageType="CollectionPage"
+  intro={t.insights}
+  translations={translated ? undefined : null}
+>
+  <div class="wrap pb-[clamp(3.5rem,8vw,6.5rem)]">
+    <ul class="rows">
+      {articles.map(({ entry, path }) => (
+        <li class="py-6">
+          <h2 class="text-xl">
+            <a class="hover:text-accent" href={localizePath(locale, path)}>
+              {entry.data.title}
+            </a>
+          </h2>
+          <p class="mt-2 max-w-[42rem]">{entry.data.description}</p>
+          <p class="mt-2 text-sm text-quiet">
+            {entry.data.published.toLocaleDateString(languageTag[locale], { dateStyle: 'long' })}
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>
