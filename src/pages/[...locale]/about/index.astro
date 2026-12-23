@@ -1,0 +1,34 @@
+---
+import ArrowLink from '@/components/ArrowLink.astro';
+import ContactBand from '@/components/ContactBand.astro';
+import TextSections from '@/components/TextSections.astro';
+import Base from '@/layouts/Base.astro';
+import { getCopy, localePaths, localizePath, type Locale } from '@/lib/i18n';
+
+export const getStaticPaths = localePaths;
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+---
+
+<Base
+  {locale}
+  path="/about/"
+  meta={t.meta.about}
+  image="about"
+  pageType={['AboutPage', 'ProfilePage']}
+  aboutPerson
+  intro={t.about}
+>
+  <TextSections sections={t.about.sections} />
+  <div class="border-t border-line">
+    <p class="wrap flex flex-wrap gap-x-10 gap-y-3 py-10">
+      <ArrowLink href={localizePath(locale, '/experience/')}>{t.ui.fullExperience}</ArrowLink>
+      <ArrowLink href={localizePath(locale, '/projects/')}>{t.ui.allProjects}</ArrowLink>
+      <ArrowLink href={localizePath(locale, '/leadership/')}>{t.ui.moreLeadership}</ArrowLink>
+    </p>
+  </div>
+  <ContactBand {locale} />
+</Base>

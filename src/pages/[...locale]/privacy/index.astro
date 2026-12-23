@@ -1,0 +1,25 @@
+---
+import TextSections from '@/components/TextSections.astro';
+import Base from '@/layouts/Base.astro';
+import { getCopy, languageTag, localePaths, type Locale } from '@/lib/i18n';
+
+export const getStaticPaths = localePaths;
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+const updated = new Date(t.privacy.updated);
+---
+
+<Base {locale} path="/privacy/" meta={t.meta.privacy} image="privacy" intro={t.privacy}>
+  <TextSections sections={t.privacy.sections} />
+  <div class="border-t border-line">
+    <p class="wrap py-8 text-sm text-quiet">
+      {t.ui.updated}:{' '}
+      <time datetime={t.privacy.updated}>
+        {updated.toLocaleDateString(languageTag[locale], { dateStyle: 'long', timeZone: 'UTC' })}
+      </time>
+    </p>
+  </div>
+</Base>

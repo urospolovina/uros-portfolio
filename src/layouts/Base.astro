@@ -1,0 +1,164 @@
+---
+import '@/styles/global.css';
+import latinFont from '@/assets/fonts/archivo-latin.woff2?url';
+import serbianFont from '@/assets/fonts/archivo-serbian.woff2?url';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import PageIntro from '@/components/PageIntro.astro';
+import { person } from '@/data/profile';
+import type { PageMeta } from '@/i18n/types';
+import { getCopy, languageTag, locales, localizePath, otherLocale, type Locale } from '@/lib/i18n';
+import { absoluteUrl, pageGraph, type Crumb, type PageSchema } from '@/lib/schema';
+
+interface Props {
+  locale: Locale;
+  /** Path without the language prefix, such as '/about/'. */
+  path: string;
+  meta: PageMeta;
+  /** Name of the social image in public/og/<locale>/, without '.png'. */
+  image: string;
+  /** Overrides the generated social image with a path under public/. */
+  customImage?: string;
+  pageType?: PageSchema['pageType'];
+  aboutPerson?: boolean;
+  mainEntity?: PageSchema['mainEntity'];
+  /** Heading area with breadcrumbs. The homepage and the 404 page draw their own. */
+  intro?: { title: string; lead: string };
+  /** Breadcrumbs between the homepage and this page. */
+  parents?: Crumb[];
+  /** Paths in both languages, for pages whose address differs. null means no translation. */
+  translations?: Partial<Record<Locale, string>> | null;
+  canonical?: string;
+  article?: { published: Date; updated?: Date };
+  noindex?: boolean;
+}
+
+const {
+  locale,
+  path,
+  meta,
+  image,
+  customImage,
+  pageType = 'WebPage',
+  aboutPerson,
+  mainEntity,
+  intro,
+  parents = [],
+  translations,
+  article,
+  noindex = false,
+} = Astro.props;
+
+const t = getCopy(locale);
+const localPath = localizePath(locale, path);
+const canonical = Astro.props.canonical ?? absoluteUrl(localPath);
+const socialImage = absoluteUrl(customImage ?? `/og/${locale}/${image}.png`);
+
+// Pages share one address in both languages unless they say otherwise.
+const alternates =
+  translations === undefined
+    ? Object.fromEntries(locales.map((l) => [l, localizePath(l, path)]))
+    : (translations ?? {});
+const other = otherLocale(locale);
+const switchPath = alternates[other] ?? localizePath(other, '/');
+const showAlternates = !noindex && Boolean(alternates[other]);
+
+const breadcrumbs: Crumb[] = intro
+  ? [
+      { name: t.nav.home, path: localizePath(locale, '/') },
+      ...parents,
+      { name: intro.title, path: localPath },
+    ]
+  : [];
+const graph = pageGraph({
+  locale,
+  path: localPath,
+  ...meta,
+  image: socialImage,
+  pageType,
+  aboutPerson,
+  breadcrumbs,
+  mainEntity,
+});
+---
+
+<!doctype html>
+<html lang={languageTag[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <>
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+        <link rel="canonical" href={canonical} />
+      </>
+    )}
+    {showAlternates && (
+      <>
+        {locales.map((l) => (
+          <link rel="alternate" hreflang={languageTag[l]} href={absoluteUrl(alternates[l]!)} />
+        ))}
+        <link rel="alternate" hreflang="x-default" href={absoluteUrl(alternates.en!)} />
+      </>
+    )}
+    <meta name="author" content={person.internationalName} />
+    <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serbianFont} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content={article ? 'article' : aboutPerson ? 'profile' : 'website'} />
+    <meta property="og:site_name" content={person.internationalName} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'sr_RS'} />
+    <meta property="og:locale:alternate" content={locale === 'en' ? 'sr_RS' : 'en_US'} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={meta.title} />
+    {article && (
+      <>
+        <meta property="article:published_time" content={article.published.toISOString()} />
+        <meta property="article:author" content={absoluteUrl(localizePath(locale, '/about/'))} />
+      </>
+    )}
+    {article?.updated && (
+      <meta property="article:modified_time" content={article.updated.toISOString()} />
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(graph).replaceAll('<', '\\u003c')}
+    />
+  </head>
+  <body>
+    <a
+      class="button button-primary fixed top-2 left-2 z-10 -translate-y-20 focus:translate-y-0"
+      href="#content"
+    >
+      {t.ui.skipToContent}
+    </a>
+    <Header {locale} {path} {switchPath} />
+    <main id="content" tabindex="-1" class="outline-none">
+      {intro && (
+        <PageIntro
+          breadcrumbLabel={t.ui.breadcrumb}
+          {breadcrumbs}
+          title={intro.title}
+          lead={intro.lead}
+        />
+      )}
+      <slot />
+    </main>
+    <Footer {locale} />
+  </body>
+</html>

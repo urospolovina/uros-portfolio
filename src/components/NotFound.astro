@@ -1,0 +1,39 @@
+---
+import Base from '@/layouts/Base.astro';
+import { getCopy, localizePath, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+const links = [
+  { href: '/about/', label: t.nav.about },
+  { href: '/experience/', label: t.nav.experience },
+  { href: '/projects/', label: t.nav.projects },
+  { href: '/expertise/', label: t.nav.expertise },
+  { href: '/leadership/', label: t.nav.leadership },
+  { href: '/contact/', label: t.nav.contact },
+];
+---
+
+<Base {locale} path="/404/" meta={t.meta.notFound} image="home" translations={null} noindex>
+  <div class="wrap py-[clamp(4rem,12vw,9rem)]">
+    <h1 class="h-page">{t.notFound.title}</h1>
+    <p class="lead mt-6 max-w-[40rem]">{t.notFound.text}</p>
+    <ul class="mt-8 flex flex-wrap gap-x-8 gap-y-2">
+      {links.map(({ href, label }) => (
+        <li>
+          <a class="link inline-block py-1" href={localizePath(locale, href)}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-10">
+      <a class="button button-primary" href={localizePath(locale, '/')}>
+        {t.notFound.back}
+      </a>
+    </p>
+  </div>
+</Base>

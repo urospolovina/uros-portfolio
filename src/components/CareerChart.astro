@@ -1,0 +1,86 @@
+---
+import { roleOrder, roles } from '@/data/profile';
+import { formatPeriod, getCopy, type Locale } from '@/lib/i18n';
+
+/** Roles drawn to scale on one time axis, so the overlap between them is visible. */
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+
+const toMonths = (month: string) => {
+  const [year = 0, number = 1] = month.split('-').map(Number);
+  return year * 12 + number - 1;
+};
+const now = new Date();
+const thisMonth = now.getUTCFullYear() * 12 + now.getUTCMonth();
+const firstYear = Math.min(...Object.values(roles).map((role) => Number(role.start.slice(0, 4))));
+const lastYear = now.getUTCFullYear() + 1;
+const axisStart = firstYear * 12;
+const axisLength = lastYear * 12 - axisStart;
+const percent = (months: number) => `${((100 * months) / axisLength).toFixed(3)}%`;
+
+// Oldest first, so the chart reads from the top left to the bottom right.
+const bars = [...roleOrder]
+  .sort((a, b) => roles[a].start.localeCompare(roles[b].start))
+  .map((id) => {
+    const role = roles[id];
+    const start = toMonths(role.start);
+    // The end month is included.
+    const end = (role.end ? toMonths(role.end) : thisMonth) + 1;
+    return {
+      ...role,
+      label: t.roles[id].chartLabel,
+      period: formatPeriod(locale, role),
+      x: percent(start - axisStart),
+      width: percent(end - start),
+    };
+  });
+const years = Array.from({ length: lastYear - firstYear }, (_, index) => firstYear + index);
+---
+
+<figure>
+  <figcaption class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+    <span class="font-semibold text-ink">{t.chart.title}</span>
+    <span class="flex gap-5 text-sm text-quiet" aria-hidden="true">
+      <span class="flex items-center gap-2">
+        <span class="h-2.5 w-5 bg-(--bar-service)"></span>
+        {t.chart.service}
+      </span>
+      <span class="flex items-center gap-2">
+        <span class="h-2.5 w-5 bg-accent"></span>
+        {t.chart.software}
+      </span>
+    </span>
+  </figcaption>
+  <p class="sr-only">{t.chart.description}</p>
+  <div class="mt-5" aria-hidden="true">
+    {bars.map((bar) => (
+      <div class="border-t border-line pt-2.5 pb-4">
+        <p class="flex flex-wrap justify-between gap-x-6 text-[0.9375rem] leading-snug">
+          <span class="font-semibold text-ink">{bar.label}</span>
+          <span class="text-quiet tabular-nums">{bar.period}</span>
+        </p>
+        <svg class="mt-2.5 block h-3.5 w-full" focusable="false">
+          <rect
+            x={bar.x}
+            width={bar.width}
+            height="100%"
+            class={bar.track === 'software' ? 'fill-accent' : 'fill-(--bar-service)'}
+          />
+        </svg>
+      </div>
+    ))}
+    <svg class="block h-8 w-full border-t border-control" focusable="false">
+      {years.map((year, index) => (
+        <g class:list={['fill-quiet text-[0.8125rem]', index % 2 === 1 && 'max-sm:hidden']}>
+          <rect x={percent(index * 12)} width="1" height="6" class="fill-control" />
+          <text x={percent(index * 12)} y="22" class="tabular-nums">
+            {year}
+          </text>
+        </g>
+      ))}
+    </svg>
+  </div>
+</figure>

@@ -1,0 +1,154 @@
+---
+import { Image } from 'astro:assets';
+import ArrowLink from '@/components/ArrowLink.astro';
+import CareerChart from '@/components/CareerChart.astro';
+import ContactBand from '@/components/ContactBand.astro';
+import ProjectList from '@/components/ProjectList.astro';
+import { cvPath, linkedIn, portrait, roleOrder, roles } from '@/data/profile';
+import Base from '@/layouts/Base.astro';
+import { getProjects } from '@/lib/content';
+import { formatPeriod, getCopy, localePaths, localizePath, type Locale } from '@/lib/i18n';
+
+export const getStaticPaths = localePaths;
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+const projects = await getProjects(locale);
+---
+
+<Base {locale} path="/" meta={t.meta.home} image="home" aboutPerson>
+  <div class="wrap pt-[clamp(3rem,8vw,6.5rem)] pb-[clamp(3rem,6vw,5rem)]">
+    <h1 class="-ml-[0.04em] text-[clamp(2.75rem,10.2vw,8.25rem)] leading-[0.95] tracking-[-0.045em]">
+      {t.profile.name}
+    </h1>
+    <p class="mt-5 text-[clamp(1.125rem,2vw,1.5rem)] text-quiet">{t.profile.jobTitle}</p>
+    <div class="mt-[clamp(2.5rem,6vw,4.5rem)] grid gap-12 lg:grid-cols-12 lg:gap-16">
+      <div class="lg:col-span-7">
+        <p class="text-[clamp(1.5rem,2.8vw,2.25rem)] leading-tight font-semibold tracking-[-0.02em] text-balance text-ink">
+          {t.home.headline}
+        </p>
+        <p class="mt-5 max-w-[40rem]">{t.home.intro}</p>
+        <p class="mt-8 flex flex-wrap gap-3">
+          <a class="button button-primary" href={localizePath(locale, '/projects/')}>
+            {t.ui.exploreWork}
+          </a>
+          <a class="button" href={linkedIn.url} rel="me">
+            {t.ui.connectLinkedIn}
+          </a>
+          {cvPath && (
+            <a class="button" href={cvPath}>
+              {t.ui.downloadCv}
+            </a>
+          )}
+        </p>
+      </div>
+      <div class="lg:col-span-5">
+        {portrait && (
+          <Image
+            class="mb-8 aspect-4/5 w-full max-w-sm rounded object-cover"
+            src={portrait}
+            alt={t.ui.portraitAlt}
+            widths={[384, 768]}
+            sizes="(min-width: 24rem) 24rem, 100vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        )}
+        <dl class="rows">
+          {t.home.highlights.map(({ label, value }) => (
+            <div class="grid grid-cols-[7.5rem_1fr] gap-4 py-3">
+              <dt class="text-quiet">{label}</dt>
+              <dd class="text-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+    <div class="mt-[clamp(3rem,7vw,5.5rem)]">
+      <CareerChart {locale} />
+    </div>
+  </div>
+
+  <section class="border-t border-line bg-raised" aria-labelledby="expertise-heading">
+    <div class="wrap section">
+      <h2 id="expertise-heading" class="h-section">
+        {t.home.expertiseTitle}
+      </h2>
+      <p class="mt-4 max-w-[40rem]">{t.home.expertiseIntro}</p>
+      <ul class="mt-10 grid gap-x-12 md:grid-cols-2 lg:grid-cols-3">
+        {t.expertise.areas.map(({ title, short }) => (
+          <li class="border-t border-control pt-4 pb-9">
+            <h3 class="text-lg">{title}</h3>
+            <p class="mt-2">{short}</p>
+          </li>
+        ))}
+      </ul>
+      <ArrowLink href={localizePath(locale, '/expertise/')}>{t.ui.allExpertise}</ArrowLink>
+    </div>
+  </section>
+
+  <section class="border-t border-line" aria-labelledby="projects-heading">
+    <div class="wrap section split">
+      <div>
+        <h2 id="projects-heading" class="h-section">
+          {t.home.projectsTitle}
+        </h2>
+        <p class="mt-4 max-w-[24rem]">{t.home.projectsIntro}</p>
+        <p class="mt-6">
+          <ArrowLink href={localizePath(locale, '/projects/')}>{t.ui.allProjects}</ArrowLink>
+        </p>
+      </div>
+      <ProjectList {locale} {projects} />
+    </div>
+  </section>
+
+  <section class="border-t border-line" aria-labelledby="career-heading">
+    <div class="wrap section split">
+      <div>
+        <h2 id="career-heading" class="h-section">
+          {t.home.careerTitle}
+        </h2>
+        <p class="mt-4 max-w-[24rem]">{t.home.careerIntro}</p>
+        <p class="mt-6">
+          <ArrowLink href={localizePath(locale, '/experience/')}>{t.ui.fullExperience}</ArrowLink>
+        </p>
+      </div>
+      <ol class="rows">
+        {roleOrder.map((id) => (
+          <li class="py-6 md:py-7">
+            <p class="text-sm text-quiet tabular-nums">{formatPeriod(locale, roles[id])}</p>
+            <h3 class="mt-1 text-xl">{t.roles[id].title}</h3>
+            <p class="text-ink">{t.roles[id].organization}</p>
+            <p class="mt-3 max-w-[42rem]">{t.roles[id].summary}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="border-t border-line" aria-labelledby="leadership-heading">
+    <div class="wrap section split">
+      <div>
+        <h2 id="leadership-heading" class="h-section">
+          {t.home.leadershipTitle}
+        </h2>
+        <p class="mt-4 max-w-[24rem]">{t.home.leadershipIntro}</p>
+        <p class="mt-6">
+          <ArrowLink href={localizePath(locale, '/leadership/')}>{t.ui.moreLeadership}</ArrowLink>
+        </p>
+      </div>
+      <dl class="rows">
+        {t.leadership.principles.map(({ title, text }) => (
+          <div class="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[15rem_1fr]">
+            <dt class="font-semibold text-ink">{title}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <ContactBand {locale} />
+</Base>

@@ -1,0 +1,71 @@
+---
+import CareerChart from '@/components/CareerChart.astro';
+import ContactBand from '@/components/ContactBand.astro';
+import { roleOrder, roles } from '@/data/profile';
+import Base from '@/layouts/Base.astro';
+import { formatPeriod, getCopy, localePaths, type Locale } from '@/lib/i18n';
+
+export const getStaticPaths = localePaths;
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+---
+
+<Base {locale} path="/experience/" meta={t.meta.experience} image="experience" intro={t.experience}>
+  <div class="wrap pb-[clamp(3rem,6vw,5rem)]">
+    <CareerChart {locale} />
+  </div>
+  {roleOrder.map((id) => {
+    const role = t.roles[id];
+    return (
+      <section class="border-t border-line">
+        <div class="wrap split py-[clamp(2.5rem,5vw,4.5rem)]">
+          <div>
+            <p class="text-sm text-quiet tabular-nums">{formatPeriod(locale, roles[id])}</p>
+            <h2 class="mt-2 text-2xl">{role.title}</h2>
+            <p class="mt-2 text-ink">{role.organization}</p>
+          </div>
+          <div>
+            <p class="lead max-w-[42rem]">{role.summary}</p>
+            <div class="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+              {role.details.map(({ heading, items }) => (
+                <div>
+                  <h3>{heading}</h3>
+                  <ul class="mt-2 space-y-1.5">
+                    {items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+  <section class="border-t border-line">
+    <div class="wrap split py-[clamp(2.5rem,5vw,4.5rem)]">
+      <h2 class="text-2xl">{t.experience.educationTitle}</h2>
+      <ul class="space-y-6">
+        {t.education.map(({ degree, school, university }) => (
+          <li>
+            <h3>{degree}</h3>
+            <p>
+              {school}, {university}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="border-t border-line">
+    <div class="wrap split py-[clamp(2.5rem,5vw,4.5rem)]">
+      <h2 class="text-2xl">{t.experience.credentialTitle}</h2>
+      <p class="font-semibold text-ink">{t.profile.credential}</p>
+    </div>
+  </section>
+  <ContactBand {locale} />
+</Base>

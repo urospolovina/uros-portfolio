@@ -1,0 +1,33 @@
+---
+import ContactBand from '@/components/ContactBand.astro';
+import TextSections from '@/components/TextSections.astro';
+import Base from '@/layouts/Base.astro';
+import { getCopy, localePaths, type Locale } from '@/lib/i18n';
+
+export const getStaticPaths = localePaths;
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+---
+
+<Base {locale} path="/leadership/" meta={t.meta.leadership} image="leadership" intro={t.leadership}>
+  <section class="border-t border-line bg-raised" aria-labelledby="principles-heading">
+    <div class="wrap section">
+      <h2 id="principles-heading" class="h-section">
+        {t.leadership.principlesTitle}
+      </h2>
+      <ul class="mt-10 grid gap-x-12 md:grid-cols-2">
+        {t.leadership.principles.map(({ title, text }) => (
+          <li class="border-t border-control pt-4 pb-9">
+            <h3 class="text-lg">{title}</h3>
+            <p class="mt-2 max-w-[32rem]">{text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <TextSections sections={t.leadership.sections} />
+  <ContactBand {locale} />
+</Base>

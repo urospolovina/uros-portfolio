@@ -1,0 +1,49 @@
+---
+import ContactBand from '@/components/ContactBand.astro';
+import Base from '@/layouts/Base.astro';
+import { getCopy, localePaths, type Locale } from '@/lib/i18n';
+
+export const getStaticPaths = localePaths;
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+---
+
+<Base {locale} path="/expertise/" meta={t.meta.expertise} image="expertise" intro={t.expertise}>
+  {t.expertise.areas.map(({ title, text, skills }) => (
+    <section class="border-t border-line">
+      <div class="wrap split py-[clamp(2.25rem,4.5vw,3.75rem)]">
+        <h2 class="text-2xl">{title}</h2>
+        <div class="grid gap-x-12 gap-y-5 md:grid-cols-[1fr_15rem]">
+          <p>{text}</p>
+          <ul class="text-ink">
+            {skills.map((skill) => (
+              <li>{skill}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  ))}
+  <section class="border-t border-line" aria-labelledby="technology-heading">
+    <div class="wrap section split">
+      <div>
+        <h2 id="technology-heading" class="h-section">
+          {t.expertise.technologyTitle}
+        </h2>
+        <p class="mt-4 max-w-[24rem]">{t.expertise.technologyIntro}</p>
+      </div>
+      <dl class="rows">
+        {t.expertise.technologies.map(({ group, items }) => (
+          <div class="grid gap-x-8 gap-y-1 py-4 md:grid-cols-[12rem_1fr]">
+            <dt class="font-semibold text-ink">{group}</dt>
+            <dd>{items.join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+  <ContactBand {locale} />
+</Base>

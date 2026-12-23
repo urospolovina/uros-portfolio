@@ -1,0 +1,111 @@
+---
+import { getInsights } from '@/lib/content';
+import { getCopy, languageTag, localizePath, otherLocale, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  /** Path without the language prefix. */
+  path: string;
+  /** Path of this page in the other language, including the prefix. */
+  switchPath: string;
+}
+const { locale, path, switchPath } = Astro.props;
+const t = getCopy(locale);
+const other = languageTag[otherLocale(locale)];
+const hasInsights = (await getInsights(locale)).length > 0;
+const links = [
+  { href: '/about/', label: t.nav.about },
+  { href: '/experience/', label: t.nav.experience },
+  { href: '/projects/', label: t.nav.projects },
+  { href: '/expertise/', label: t.nav.expertise },
+  { href: '/leadership/', label: t.nav.leadership },
+  ...(hasInsights ? [{ href: '/insights/', label: t.nav.insights }] : []),
+  { href: '/contact/', label: t.nav.contact },
+].map((link) => ({
+  ...link,
+  href: localizePath(locale, link.href),
+  // 'page' on the page itself, 'true' on pages below it, such as a case study.
+  current: path === link.href ? 'page' : path.startsWith(link.href) ? 'true' : undefined,
+})) as { href: string; label: string; current: 'page' | 'true' | undefined }[];
+---
+
+<header class="border-b border-line">
+  <div class="wrap flex min-h-18 items-center justify-between gap-3">
+    <a
+      class="py-2 text-lg font-semibold whitespace-nowrap text-ink hover:text-accent"
+      href={localizePath(locale, '/')}
+      aria-current={path === '/' ? 'page' : undefined}
+    >
+      {t.profile.name}
+    </a>
+    <nav class="hidden lg:block" aria-label={t.ui.mainNavigation}>
+      <ul class="flex items-center gap-x-6 text-[0.9375rem]">
+        {links.map(({ href, label, current }) => (
+          <li>
+            <a
+              class="block border-b-2 border-transparent py-2 text-body hover:text-accent aria-[current]:border-accent aria-[current]:text-ink"
+              href={href}
+              aria-current={current}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+        <li class="border-l border-line pl-6">
+          <a
+            class="block py-2 text-body hover:text-accent"
+            href={switchPath}
+            lang={other}
+            hreflang={other}
+            title={t.ui.switchLanguage}
+          >
+            {t.ui.otherLanguage}
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2 lg:hidden">
+      <a
+        class="px-2 py-2.5 text-body hover:text-accent"
+        href={switchPath}
+        lang={other}
+        hreflang={other}
+        title={t.ui.switchLanguage}
+      >
+        {t.ui.otherLanguage}
+      </a>
+      <button class="button min-h-11 px-4 py-1.5" type="button" popovertarget="menu">
+        {t.ui.menu}
+      </button>
+    </div>
+  </div>
+  {/* A native popover: opens, closes and handles Escape without JavaScript. */}
+  <div id="menu" popover class="m-0 h-dvh max-h-none w-full max-w-none bg-page text-ink lg:hidden">
+    <div class="wrap flex min-h-18 items-center justify-between">
+      <span class="text-lg font-semibold">{t.profile.name}</span>
+      <button
+        class="button min-h-11 px-4 py-1.5"
+        type="button"
+        popovertarget="menu"
+        popovertargetaction="hide"
+      >
+        {t.ui.close}
+      </button>
+    </div>
+    <nav class="wrap pt-4 pb-10" aria-label={t.ui.mainNavigation}>
+      <ul class="rows">
+        {links.map(({ href, label, current }) => (
+          <li>
+            <a
+              class="block py-3.5 text-2xl font-semibold hover:text-accent aria-[current]:text-accent"
+              href={href}
+              aria-current={current}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

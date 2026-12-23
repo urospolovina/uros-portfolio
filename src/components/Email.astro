@@ -1,0 +1,15 @@
+---
+interface Props {
+  address: string;
+  class?: string;
+}
+const { address, class: className } = Astro.props;
+// The comments stop Cloudflare from replacing the address with a script, which the
+// Content-Security-Policy would block and crawlers could not read.
+---
+
+<Fragment set:html="<!--email_off-->" />
+<a class={className} href={`mailto:${address}`}>
+  {address}
+</a>
+<Fragment set:html="<!--/email_off-->" />

@@ -1,0 +1,40 @@
+---
+import { linkedIn, publicEmail } from '@/data/profile';
+import { getCopy, localizePath, type Locale } from '@/lib/i18n';
+import Email from './Email.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+---
+
+<footer class="border-t border-line">
+  <div class="wrap flex flex-col gap-6 py-10 text-[0.9375rem] sm:flex-row sm:justify-between">
+    <p class="text-quiet">
+      <span class="font-semibold text-ink">{t.profile.name}</span>
+      <br />
+      {t.profile.jobTitle}
+      <br />
+      {t.profile.location}
+    </p>
+    <ul class="flex flex-wrap items-start gap-x-6 gap-y-1">
+      {publicEmail && (
+        <li>
+          <Email class="block py-1 text-body hover:text-accent" address={publicEmail} />
+        </li>
+      )}
+      <li>
+        <a class="block py-1 text-body hover:text-accent" href={linkedIn.url} rel="me">
+          {linkedIn.name}
+        </a>
+      </li>
+      <li>
+        <a class="block py-1 text-body hover:text-accent" href={localizePath(locale, '/privacy/')}>
+          {t.nav.privacy}
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>

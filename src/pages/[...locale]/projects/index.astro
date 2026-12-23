@@ -1,0 +1,39 @@
+---
+import ContactBand from '@/components/ContactBand.astro';
+import ProjectList from '@/components/ProjectList.astro';
+import Base from '@/layouts/Base.astro';
+import { getProjects } from '@/lib/content';
+import { getCopy, localePaths, localizePath, type Locale } from '@/lib/i18n';
+import { absoluteUrl } from '@/lib/schema';
+
+export const getStaticPaths = localePaths;
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = getCopy(locale);
+const projects = await getProjects(locale);
+---
+
+<Base
+  {locale}
+  path="/projects/"
+  meta={t.meta.projects}
+  image="projects"
+  pageType="CollectionPage"
+  intro={t.projects}
+  mainEntity={{
+    '@type': 'ItemList',
+    itemListElement: projects.map(({ entry, path }, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: entry.data.title,
+      url: absoluteUrl(localizePath(locale, path)),
+    })),
+  }}
+>
+  <div class="wrap pb-[clamp(3.5rem,8vw,6.5rem)]">
+    <ProjectList {locale} {projects} headingLevel="h2" />
+  </div>
+  <ContactBand {locale} />
+</Base>

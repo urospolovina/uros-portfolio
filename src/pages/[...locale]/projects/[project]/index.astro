@@ -1,0 +1,107 @@
+---
+import { render } from 'astro:content';
+import Arrow from '@/components/Arrow.astro';
+import ContactBand from '@/components/ContactBand.astro';
+import ProjectList from '@/components/ProjectList.astro';
+import { projectOrder, type ProjectId } from '@/data/profile';
+import Base from '@/layouts/Base.astro';
+import { getProject } from '@/lib/content';
+import { getCopy, languageTag, localePaths, localizePath, type Locale } from '@/lib/i18n';
+import { absoluteUrl, authorRef } from '@/lib/schema';
+
+export const getStaticPaths = () =>
+  localePaths().flatMap(({ params, props }) =>
+    projectOrder.map((id) => ({
+      params: { ...params, project: id },
+      props: { ...props, id },
+    })),
+  );
+interface Props {
+  locale: Locale;
+  id: ProjectId;
+}
+const { locale, id } = Astro.props;
+const t = getCopy(locale);
+const { entry, path } = await getProject(locale, id);
+const { data } = entry;
+const { Content } = await render(entry);
+const related = await Promise.all(data.related.map((other) => getProject(locale, other)));
+const facts = [
+  { label: t.ui.role, value: data.role },
+  { label: t.ui.period, value: data.period },
+  { label: t.ui.category, value: data.category },
+  { label: t.ui.status, value: data.status },
+].filter((fact) => fact.value);
+---
+
+<Base
+  {locale}
+  {path}
+  meta={{ title: data.seoTitle, description: data.seoDescription }}
+  image={id}
+  intro={{ title: data.title, lead: data.summary }}
+  parents={[{ name: t.nav.projects, path: localizePath(locale, '/projects/') }]}
+  mainEntity={{
+    '@type': 'CreativeWork',
+    additionalType: 'https://schema.org/Article',
+    name: data.title,
+    headline: data.seoTitle,
+    description: data.seoDescription,
+    genre: t.ui.caseStudy,
+    url: absoluteUrl(localizePath(locale, path)),
+    inLanguage: languageTag[locale],
+    author: authorRef,
+    keywords: data.technologies.join(', '),
+  }}
+>
+  <div class="border-t border-line">
+    <div class="wrap section split">
+      <aside aria-label={t.ui.caseStudy}>
+        <dl class="space-y-5">
+          {facts.map(({ label, value }) => (
+            <div>
+              <dt class="text-sm text-quiet">{label}</dt>
+              <dd class="text-ink">{value}</dd>
+            </div>
+          ))}
+          <div>
+            <dt class="text-sm text-quiet">{t.ui.technologies}</dt>
+            <dd>
+              <ul class="text-ink">
+                {data.technologies.map((technology) => (
+                  <li>{technology}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+          {data.website && (
+            <div>
+              <dt class="text-sm text-quiet">{t.ui.website}</dt>
+              <dd>
+                <a
+                  class="link inline-flex items-center gap-2 py-1 font-semibold"
+                  href={data.website}
+                >
+                  {new URL(data.website).hostname}
+                  <Arrow class="-rotate-45" />
+                </a>
+              </dd>
+            </div>
+          )}
+        </dl>
+      </aside>
+      <article class="prose max-w-[42rem]">
+        <Content />
+      </article>
+    </div>
+  </div>
+  <section class="border-t border-line" aria-labelledby="related-heading">
+    <div class="wrap section split">
+      <h2 id="related-heading" class="h-section">
+        {t.ui.relatedProjects}
+      </h2>
+      <ProjectList {locale} projects={related} />
+    </div>
+  </section>
+  <ContactBand {locale} />
+</Base>

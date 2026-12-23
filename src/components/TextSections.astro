@@ -1,0 +1,18 @@
+---
+interface Props {
+  sections: { heading: string; paragraphs: string[] }[];
+}
+---
+
+{Astro.props.sections.map(({ heading, paragraphs }) => (
+  <section class="border-t border-line">
+    <div class="wrap split py-[clamp(2.5rem,5vw,4rem)]">
+      <h2 class="text-2xl">{heading}</h2>
+      <div class="max-w-[42rem] space-y-4">
+        {paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+))}
