@@ -29,7 +29,7 @@ Do these in order.
 
 1. **Email.** Check the domain's existing MX records first, because Email Routing replaces the mail service for the domain. Then turn on Email Routing, add the inbox that should receive the mail, confirm it through the message Cloudflare sends, and create the `contact` address. Send a test message.
 2. **DNS.** Look at any existing record for `urospolovina.com`. An old record for the same name can block the custom domain.
-3. **Domain.** Uncomment `routes` in `wrangler.jsonc` and deploy. Cloudflare creates the DNS record and the certificate.
+3. **Domain.** Deploy. `routes` in `wrangler.jsonc` attaches the domain. Cloudflare creates the DNS record and the certificate.
 4. **HTTPS.** Turn on **Always Use HTTPS** under SSL/TLS, Edge Certificates.
 5. **www.** Add a proxied `AAAA` record for `www` with the value `100::`. Under Rules, create a redirect rule:
    - When: hostname equals `www.urospolovina.com`
