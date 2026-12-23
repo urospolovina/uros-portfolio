@@ -1,6 +1,6 @@
 # Test results
 
-Measured on December 23, 2026, on the first complete version. Tests ran in Chromium against `wrangler dev`, which applies Cloudflare's header, redirect and 404 rules on a local machine. **Nothing here was measured on the live domain.**
+Measured on December 23, 2026, on the first complete version. Tests ran in Chromium against `wrangler dev`, which applies Cloudflare's header, redirect and 404 rules on a local machine. The live domain was checked separately, as listed below.
 
 ## Automated checks
 
@@ -15,6 +15,10 @@ Measured on December 23, 2026, on the first complete version. Tests ran in Chrom
 | Security headers, trailing-slash redirect, English and Serbian 404 pages                                                            | Pass                              |
 | `noindex` on `workers.dev` and not on the production domain (checked by hand)                                                       | Pass                              |
 | Insights section with a temporary article (checked by hand, then removed)                                                           | Pass                              |
+
+## Live domain
+
+Checked on December 23, 2026, after launch: all 26 pages in the sitemap return 200, unknown addresses return 404, the Content-Security-Policy header is present, `urospolovina.com` has no `X-Robots-Tag`, and `www` redirects with status 301. The links to Pausal.rs, Bedem.io and UnBag open the right sites.
 
 ## Lighthouse
 
@@ -35,8 +39,9 @@ The homepage transfers about 51 KB. Interaction to Next Paint and other real-use
 
 ## Not tested
 
-- Links to Bedem.io, UnBag, Pausal.rs and LinkedIn, because the test environment could not reach them
+- The LinkedIn link
 - Safari, Firefox and real phones
 - Screen readers. Automated tools find only part of accessibility problems, so this is not a claim of full WCAG compliance
-- Google's Rich Results Test and the Schema Markup Validator, which need a public address
-- Everything that depends on the live domain: certificate, redirects, email and crawler access
+- Google's Rich Results Test and the Schema Markup Validator
+- Lighthouse and real-user performance on the live domain
+- Delivery of a test message to the contact address

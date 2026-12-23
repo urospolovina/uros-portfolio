@@ -9,8 +9,9 @@
     "html_handling": "force-trailing-slash",
     "not_found_handling": "404-page",
   },
-  // The workers.dev address is for review. public/_headers marks it noindex.
-  "workers_dev": true,
+  // The site has one public address. Branch previews still get their own workers.dev links,
+  // which public/_headers marks noindex.
+  "workers_dev": false,
   "preview_urls": true,
   // Attached on every deploy. Cloudflare manages the DNS record and the certificate.
   "routes": [{ "pattern": "urospolovina.com", "custom_domain": true }],

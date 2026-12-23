@@ -21,7 +21,7 @@ To deploy by hand instead, run `npx wrangler login` once and then `npm run deplo
 
 ## Review address
 
-Until launch, the site is available only on its `workers.dev` address. `public/_headers` marks that address `noindex`, and canonical links already point to `urospolovina.com`. Preview addresses are public to anyone who has the link. [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/) can restrict them.
+Branches get a preview on a `workers.dev` address, which `public/_headers` marks `noindex`. Anyone who has the link can open it. [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/) can restrict it. The production site has no `workers.dev` address.
 
 ## Launch
 
@@ -37,7 +37,7 @@ Do these in order.
 6. **Zone settings.** Apply the settings below.
 7. **Checks.** Work through [the post-launch checklist](POST_LAUNCH_CHECKLIST.md).
 
-After launch, set `workers_dev` to `false` so that the site has one address. `preview_urls` stays on for branches.
+These steps were completed on December 23, 2026. They stay here for reference.
 
 ## Zone settings
 
@@ -48,6 +48,8 @@ After launch, set `workers_dev` to `false` so that the site has one address. `pr
 | Bot Fight Mode            | Off   | It adds a script, and WAF rules cannot make exceptions to it. See the SEO document |
 | AI crawler access         | Allow | Search, Agents and Training all allowed, matching `src/config/crawlers.ts`         |
 | Web Analytics             | Off   | Turning it on needs changes to the security policy and the privacy page            |
+
+Web Analytics can add its script even while the setting reads "off". If the script appears in the page source, set it to off explicitly and clear the cache.
 
 These settings apply to the whole domain. Check for other services on it before changing them.
 
