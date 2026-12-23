@@ -37,7 +37,7 @@ Do these in order.
 6. **Zone settings.** Apply the settings below.
 7. **Checks.** Work through [the post-launch checklist](POST_LAUNCH_CHECKLIST.md).
 
-These steps were completed on December 23, 2026. They stay here for reference.
+These steps were completed on December 23, 2026, except for the test message to the contact address. They stay here for reference.
 
 ## Zone settings
 
