@@ -12,7 +12,6 @@
   // The workers.dev address is for review. public/_headers marks it noindex.
   "workers_dev": true,
   "preview_urls": true,
-  // LAUNCH SWITCH: uncomment to attach the production domain on the next deploy.
-  // See docs/DEPLOYMENT.md, "Launch".
-  // "routes": [{ "pattern": "urospolovina.com", "custom_domain": true }],
+  // Attached on every deploy. Cloudflare manages the DNS record and the certificate.
+  "routes": [{ "pattern": "urospolovina.com", "custom_domain": true }],
 }
